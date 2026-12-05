@@ -1,0 +1,373 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public non-PII community profile for a student, faculty member, or resident.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Public display name shown on reported listings."
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "School, college, or residential colony name."
+        },
+        "communityRole": {
+          "type": "string",
+          "enum": ["student", "faculty", "resident"],
+          "description": "Community membership type (display only, never used for admin RBAC)."
+        },
+        "memberCode": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional student roll/department or flat/block label."
+        },
+        "registeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "institution", "communityRole", "memberCode", "registeredAt", "updatedAt"]
+    },
+    "PrivateContactInfo": {
+      "title": "PrivateContactInfo",
+      "description": "Strictly isolated PII contact record accessible only to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "phone", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role registry document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "grantedAt"]
+    },
+    "LostFoundItem": {
+      "title": "LostFoundItem",
+      "description": "Lost or Found item listing visible to authenticated community members without PII.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["lost", "found"],
+          "description": "Whether the item was lost or found."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Short item title."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electronics",
+            "ID Cards & Keys",
+            "Books & Stationery",
+            "Bags & Wallets",
+            "Accessories & Clothing",
+            "Sports & Lab Gear",
+            "Other"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "returned"]
+        },
+        "reporterId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "reporterCommunity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "claimCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "returnedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "returnedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "resolutionNote": {
+          "type": "string",
+          "maxLength": 240
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "category",
+        "location",
+        "date",
+        "description",
+        "status",
+        "reporterId",
+        "reporterName",
+        "reporterCommunity",
+        "claimCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClaimRequest": {
+      "title": "ClaimRequest",
+      "description": "Private ownership/match claim containing confidential contact details visible only to claimant, item reporter, and admins.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["lost", "found"]
+        },
+        "reporterId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "verificationDetails": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "itemId",
+        "itemName",
+        "itemType",
+        "reporterId",
+        "claimantId",
+        "claimantName",
+        "contactEmail",
+        "contactPhone",
+        "verificationDetails",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app alert notifying a reporter of a private claim or a claimant of a claim decision.",
+      "type": "object",
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "itemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "claimId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["new_claim", "claim_approved", "claim_rejected", "item_returned"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recipientId",
+        "senderId",
+        "senderName",
+        "itemId",
+        "itemName",
+        "claimId",
+        "type",
+        "message",
+        "read",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII public community profile for registered students, faculty, and residents."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateContactInfo" },
+      "description": "Private PII contact storage accessible strictly to the profile owner and admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role grants managed solely by existing admins."
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/LostFoundItem" },
+      "description": "Lost and Found item listings (active and returned), completely free of phone/email PII."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/ClaimRequest" },
+      "description": "Private ownership/match claims containing confidential contact details."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Private notifications delivered to item reporters and claimants."
+    }
+  }
+}
